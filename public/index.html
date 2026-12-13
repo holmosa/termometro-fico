@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termómetro sistémico del equipo · CENTTRA</title>
+<link rel="icon" href="centtra-isotipo-color.png">
+<style>
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(fonts/Rubik-Regular.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(fonts/Rubik-Medium.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:600;font-display:swap;src:url(fonts/Rubik-SemiBold.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(fonts/Rubik-Bold.woff2) format("woff2")}
+:root{--pet:#2F6C8E;--pet-o:#1F4A62;--pet-c:#E7F0F5;--menta:#64DDB8;--menta-c:#E3F9F2;--azul:#4AA1DD;--azul-c:#E4F1FB;
+--negro:#262626;--gris:#5B6672;--linea:#DCE4EA;--fondo:#F4F7F9;--alerta:#C94A3A;
+--P:#4AA1DD;--O:#2F6C8E;--I:#2FB58C;--R:#D9A441;--Pc:#E4F1FB;--Oc:#E7F0F5;--Ic:#E3F9F2;--Rc:#FBF1DE}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fondo);color:var(--negro);font:16px/1.5 Rubik,Calibri,Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+h1,h2,h3{color:var(--pet);line-height:1.15;margin:0 0 .4em}
+h1{font-size:26px;font-weight:700}h2{font-size:20px;font-weight:600}h3{font-size:17px;font-weight:600}
+p{margin:0 0 .8em}
+header.top{background:var(--pet);color:#fff;position:sticky;top:0;z-index:10}
+.top-in{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.top-in img{height:30px;width:auto;display:block}
+.badge{font-size:13px;font-weight:500;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.rule{height:4px;display:flex}.rule i{flex:1}.rule i:first-child{background:var(--menta)}.rule i:last-child{background:var(--azul)}
+main{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+.card{background:#fff;border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 1px 2px rgba(31,74,98,.06)}
+.muted{color:var(--gris);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:var(--pet);color:#fff;font-weight:600}
+.btn:hover{background:var(--pet-o)}.btn:disabled{opacity:.45;cursor:default}
+.btn.sec{background:var(--pet-c);color:var(--pet)}.btn.sec:hover{background:#d7e6ef}
+.btn.ghost{background:transparent;color:var(--pet);padding-inline:8px}
+.btn.full{width:100%}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--linea);border-radius:12px;background:#fff;color:var(--negro)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:500;margin:12px 0 6px}
+.err{color:var(--alerta);font-size:14px;margin-top:8px;min-height:1.2em}
+.prog{height:6px;background:var(--linea);border-radius:99px;overflow:hidden;margin:4px 0 18px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--menta),var(--azul));transition:width .3s}
+.q{font-size:21px;font-weight:500;line-height:1.35;color:var(--negro);margin:6px 0 22px;min-height:3.5em}
+.esc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.esc button{height:48px;border:1.5px solid var(--linea);border-radius:10px;background:#fff;font-weight:600;color:var(--pet);font-size:16px;padding:0}
+.esc button.on{background:var(--pet);border-color:var(--pet);color:#fff}
+.anclas{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--gris);margin-top:8px}.anclas span:last-child{text-align:right}
+.opc{display:grid;gap:10px}
+.opc button{text-align:left;border:1.5px solid var(--linea);background:#fff;border-radius:12px;padding:14px 16px;min-height:56px;color:var(--negro)}
+.opc button.on{border-color:var(--pet);background:var(--pet-c);font-weight:500}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><img src="centtra-horizontal-blanco.png" alt="Centtra"><span class="badge" id="badge">Termómetro sistémico</span></div><div class="rule"><i></i><i></i></div></header>
+<main id="app"><div class="card"><p class="muted">Cargando…</p></div></main>
+
+<style>
+/* ---------- Resultados ---------- */
+.radar{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center}
+.radar svg{width:100%;height:auto;display:block;max-width:440px;margin:0 auto}
+.chips{display:grid;gap:8px}
+.chip{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--fondo);border-radius:12px;padding:10px 12px}
+.chip i{width:14px;height:14px;border-radius:50%}
+.chip b{font-size:22px;line-height:1}.chip span small{display:block;color:var(--gris);font-size:12px}
+.chip.top{background:#FDEBE7}
+.termo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.termo svg{width:84px;height:auto;display:block}
+@media(max-width:620px){.radar{grid-template-columns:minmax(0,1fr)}}
+.hero{background:var(--pet);color:#fff;border-radius:18px;padding:22px 20px;margin:0 0 16px}
+.hero h1,.hero h2{color:#fff}.hero .muted{color:#cfe2ec}
+.big{font-size:52px;font-weight:700;line-height:1}
+.track{position:relative;height:44px;margin:14px 4px 4px}
+.track .ln{position:absolute;left:0;right:0;top:21px;height:3px;background:rgba(255,255,255,.35);border-radius:3px}
+.card .track .ln{background:var(--linea)}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:var(--menta);border:2px solid #fff}
+.card .dot{border-color:#fff}
+.me{position:absolute;width:24px;height:24px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #fff;top:22px;box-shadow:0 0 0 2px var(--pet)}
+.card .me{border-color:var(--negro);box-shadow:none;background:transparent}
+.ticks{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:0 4px}
+.prow{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--linea)}
+.prow:first-of-type{border-top:0}
+.pname{font-weight:600}.pname small{display:block;font-weight:400;color:var(--gris);font-size:13px}
+.pbar{position:relative;height:30px;background:var(--fondo);border-radius:8px}
+.pbar .band{position:absolute;top:0;bottom:0;border-radius:8px;opacity:.28}
+.pbar .avg{position:absolute;top:0;bottom:0;left:0;border-radius:8px}
+.pbar .mt{position:absolute;top:-4px;bottom:-4px;width:4px;border-radius:2px;background:var(--negro);transform:translateX(-50%)}
+.pval{text-align:right;font-weight:700;font-size:20px}
+.nivel{font-size:12px;font-weight:500;color:var(--gris)}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--gris);margin-top:10px}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:10px;border-radius:4px}
+.dif{padding:12px 0;border-top:1px solid var(--linea)}.dif:first-of-type{border-top:0}
+.dif p{margin:0 0 4px;font-size:15px}
+.mini{position:relative;height:26px;margin:0 6px}
+.mini .ln{position:absolute;left:0;right:0;top:12px;height:2px;background:var(--linea)}
+.mini .dot{top:13px;width:12px;height:12px}
+.foco{border-left:6px solid var(--pet);padding-left:18px}
+.foco h2{font-size:24px}
+.qs{display:grid;gap:10px;margin:14px 0}
+.qs div{background:var(--fondo);border-radius:12px;padding:12px 14px}
+.qs b{display:block;font-size:12px;font-weight:600;color:var(--pet);margin-bottom:2px}
+.miparte{background:var(--menta-c);border-radius:12px;padding:14px 16px;margin-top:6px}
+.miparte b{color:var(--pet-o)}
+.cuidado{font-style:italic;color:var(--pet-o);background:var(--pet-c);border-radius:12px;padding:12px 14px}
+details{border-top:1px solid var(--linea);padding:12px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--pet);list-style:none;display:flex;justify-content:space-between;gap:8px;min-height:32px;align-items:center}
+details summary::after{content:"+";font-size:22px}details[open] summary::after{content:"–"}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px 12px;align-items:center;margin:8px 0}
+.rec .rb{height:10px;border-radius:5px;background:var(--fondo);overflow:hidden;grid-column:1/-1}.rec .rb i{display:block;height:100%;border-radius:5px}
+.puente{font-weight:600;color:var(--pet-o);margin-top:14px;font-size:17px}
+.pasos{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.pasos li{background:var(--fondo);border-radius:12px;padding:10px 14px}
+.acu{display:grid;gap:8px}
+.acu div{background:var(--pet-c);border-radius:12px;padding:10px 14px}.acu b{display:block;font-size:12px;color:var(--pet)}
+.evo svg{width:100%;height:auto;display:block}
+.aviso{font-size:13px;color:var(--gris);text-align:center;margin:22px 8px 6px}
+.cred{font-size:12px;color:var(--gris);text-align:center;margin:0 8px}
+.ejemplo{background:#FBF1DE;color:#6b4f12;border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.estado{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.estado .big{color:var(--pet)}.hero .estado .big{color:#fff}
+.facgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qr #qrbox{background:#fff;padding:8px;border-radius:8px;border:1px solid var(--linea)}
+.link{font-size:14px;word-break:break-all;background:var(--fondo);border-radius:8px;padding:8px 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+@media(max-width:620px){.prow{grid-template-columns:minmax(0,1fr) 46px}.prow .pbar{grid-column:1/-1;grid-row:2}.facgrid{grid-template-columns:minmax(0,1fr)}.q{font-size:19px}.big{font-size:44px}}
+</style>
+
+<script src="contenido.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+const C = window.CONTENIDO, PR = ["P","O","I","R"], MAPA = C.afirmaciones.map(a => a.p);
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const qs = new URLSearchParams(location.search);
+const EQ = (qs.get("equipo") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 40);
+const FAC = qs.has("facilitador");
+const LS = k => "tsq:" + EQ + ":" + k;
+const ls = { get(k){ try { return localStorage.getItem(LS(k)); } catch(e) { return null; } },
+             set(k,v){ try { localStorage.setItem(LS(k), v); } catch(e) {} },
+             del(k){ try { localStorage.removeItem(LS(k)); } catch(e) {} } };
+const ss = { get(k){ try { return sessionStorage.getItem(LS(k)); } catch(e) { return null; } },
+             set(k,v){ try { sessionStorage.setItem(LS(k), v); } catch(e) {} } };
+
+async function api(body){
+  const r = await fetch("/api", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ equipo: EQ, ...body }) });
+  const j = await r.json().catch(() => ({ error: "Sin respuesta del servidor." }));
+  if (!r.ok) throw new Error(j.error || "Error");
+  return j;
+}
+function uid(){ let id = ls.get("id"); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2,"0")).join(""); ls.set("id", id); } return id; }
+const nombreEq = d => d && d.meta && d.meta.nombre ? d.meta.nombre : EQ;
+const pct = v => (v / 10 * 100).toFixed(2) + "%";
+const nivel = v => v == null ? "" : v >= 6.5 ? "Tensión alta" : v >= 4 ? "Tensión media" : "Tensión baja";
+const prom = a => a.reduce((s, v) => s + v, 0) / a.length;
+const miPr = items => Object.fromEntries(PR.map(p => [p, Math.round(prom(items.filter((_, i) => MAPA[i] === p)) * 10) / 10]));
+const urlPart = () => location.origin + location.pathname + "?equipo=" + encodeURIComponent(EQ);
+
+let D = null, timer = null, firma = "";
+
+/* ================= INICIO (sin equipo) ================= */
+function renderInicio(){
+  $("#badge").textContent = "Termómetro sistémico";
+  app.innerHTML = `
+  <div class="hero"><h1>Termómetro sistémico del equipo</h1>
+   <p class="muted" style="margin:0">Una lectura anónima de cómo vive el equipo cuatro principios sistémicos: pertenencia, orden, intercambio y propósito.</p></div>
+  <div class="card"><h2>Responder</h2><p class="muted">Escribe el código que te dio tu facilitador.</p>
+   <form id="fJoin"><input type="text" id="cod" placeholder="Ej.: SALA-1" autocomplete="off" autocapitalize="characters">
+   <div class="err" id="e1"></div><button class="btn full">Entrar</button></form></div>
+  <div class="card"><h2>Crear un equipo</h2><p class="muted">Para facilitadores. Crea un código, compártelo con el equipo y conserva tu clave para ver el panel.</p>
+   <form id="fNew">
+    <label for="nNom">Nombre del equipo</label><input type="text" id="nNom" maxlength="60" placeholder="Ej.: Equipo comercial Norte">
+    <label for="nClave">Tu clave de facilitador</label><input type="password" id="nClave" minlength="4" placeholder="Al menos 4 caracteres">
+    <label for="nEsp">¿Cuántas personas van a responder? (opcional)</label><input type="number" id="nEsp" min="3" max="60" placeholder="Si lo indicas, los resultados se abren solos al completarse">
+    <div class="err" id="e2"></div><button class="btn full">Crear equipo</button></form></div>
+  <p class="cred">${esc(C.creditos)}</p>`;
+  $("#fJoin").onsubmit = e => { e.preventDefault(); const c = $("#cod").value.toUpperCase().replace(/[^A-Z0-9-]/g, ""); if (!c) { $("#e1").textContent = "Escribe un código."; return; } location.search = "?equipo=" + c; };
+  $("#fNew").onsubmit = async e => {
+    e.preventDefault(); $("#e2").textContent = "";
+    const clave = $("#nClave").value, esp = parseInt($("#nEsp").value, 10);
+    try {
+      const r = await fetch("/api", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ accion:"crear", nombre: $("#nNom").value, clave, esperadas: Number.isInteger(esp) ? esp : null }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error);
+      try { sessionStorage.setItem("tsq:" + j.equipo + ":clave", clave); } catch(e) {}
+      location.search = "?equipo=" + j.equipo + "&facilitador";
+    } catch(err) { $("#e2").textContent = err.message; }
+  };
+}
+
+/* ================= PARTICIPANTE ================= */
+const NA = C.afirmaciones.length, P_REC = NA + 2, P_PASO = NA + 3, P_FIN = NA + 4;
+let R = null, paso = 0; // paso: 0 intro, 1 escala, 2..NA+1 afirmaciones, NA+2 recurso, NA+3 paso, NA+4 enviado
+function cargaBorrador(){
+  try { R = JSON.parse(ls.get("borrador:" + D.meta.ronda)); } catch(e) { R = null; }
+  if (!R || !Array.isArray(R.items) || R.items.length !== NA) R = { escala: null, items: Array(NA).fill(null), recurso: null, paso: "" };
+}
+function guardaBorrador(){ ls.set("borrador:" + D.meta.ronda, JSON.stringify(R)); }
+
+async function iniciarParticipante(){
+  try { D = await api({ accion:"estado", id: uid() }); } catch(e) { app.innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return; }
+  $("#badge").textContent = nombreEq(D);
+  if (D.ejemplo) { renderResultados(); return; }
+  cargaBorrador();
+  if (D.mia && !ls.get("editando")) { paso = P_FIN; renderResultados(); poll(); return; }
+  if (D.meta.revelado && !D.mia) { renderCerrado(); poll(); return; }
+  paso = 0; renderPaso();
+}
+
+function renderCerrado(){
+  app.innerHTML = `<div class="card"><h2>${esc(nombreEq(D))}</h2><p>Los resultados de esta medición ya se abrieron, así que no se reciben más respuestas.</p><p class="muted">Si tu facilitador abre una nueva medición, aparecerá aquí.</p></div>`;
+}
+
+function renderPaso(){
+  const total = NA + 3, prog = `<div class="prog"><i style="width:${Math.min(100, paso / total * 100)}%"></i></div>`;
+  if (paso === 0) {
+    app.innerHTML = `<div class="hero"><h1>${esc(nombreEq(D))}</h1><p class="muted" style="margin:0">Medición ${D.meta.ronda}</p></div>
+    <div class="card"><h2>Antes de empezar</h2>
+     <p>Son ${NA + 3} preguntas breves sobre cómo funciona hoy este equipo. Te llevará unos 5 minutos.</p>
+     <p>Es <b>anónimo</b>: nadie ve tus respuestas individuales. Cuando el equipo termine, todos verán el resultado conjunto.</p>
+     <p>Responde rápido, con lo primero que aparece. No hay respuestas correctas.</p>
+     <button class="btn full" id="go">Comenzar</button></div>`;
+    $("#go").onclick = () => { paso = 1; renderPaso(); };
+    return;
+  }
+  if (paso === 1) {
+    app.innerHTML = `<div class="card">${prog}<p class="muted">Para empezar</p><p class="q">${esc(C.escala.pregunta)}</p>
+      ${escala(R.escala)}<div class="anclas"><span>0 · ${esc(C.escala.cero)}</span><span>10 · ${esc(C.escala.diez)}</span></div>
+      <div class="nav"><span></span><button class="btn" id="sig" ${R.escala == null ? "disabled" : ""}>Siguiente</button></div></div>`;
+    bindEscala(v => { R.escala = v; guardaBorrador(); setTimeout(() => { paso = 2; renderPaso(); }, 220); });
+    $("#sig").onclick = () => { paso = 2; renderPaso(); };
+    return;
+  }
+  if (paso >= 2 && paso <= NA + 1) {
+    const k = paso - 2, idx = C.ordenPresentacion[k], a = C.afirmaciones[idx];
+    app.innerHTML = `<div class="card">${prog}<p class="muted">Afirmación ${k + 1} de ${NA} · ¿Cuánto se parece a tu equipo hoy?</p><p class="q">${esc(a.t)}</p>
+      ${escala(R.items[idx])}<div class="anclas"><span>0 · ${esc(C.escalaAfirmaciones.cero)}</span><span>10 · ${esc(C.escalaAfirmaciones.diez)}</span></div>
+      <div class="nav"><button class="btn ghost" id="ant">← Anterior</button><button class="btn" id="sig" ${R.items[idx] == null ? "disabled" : ""}>Siguiente</button></div></div>`;
+    bindEscala(v => { R.items[idx] = v; guardaBorrador(); setTimeout(() => { paso++; renderPaso(); }, 220); });
+    $("#ant").onclick = () => { paso--; renderPaso(); };
+    $("#sig").onclick = () => { paso++; renderPaso(); };
+    return;
+  }
+  if (paso === P_REC) {
+    app.innerHTML = `<div class="card">${prog}<p class="muted">Casi terminas</p><p class="q">${esc(C.recurso.pregunta)}</p><p class="muted">${esc(C.recurso.ayuda)}</p>
+      <div class="opc">${PR.map(p => `<button data-p="${p}" class="${R.recurso === p ? "on" : ""}">${esc(C.recurso.opciones[p])}</button>`).join("")}</div>
+      <div class="nav"><button class="btn ghost" id="ant">← Anterior</button><button class="btn" id="sig" ${R.recurso ? "" : "disabled"}>Siguiente</button></div></div>`;
+    app.querySelectorAll(".opc button").forEach(b => b.onclick = () => { R.recurso = b.dataset.p; guardaBorrador(); setTimeout(() => { paso = P_PASO; renderPaso(); }, 220); app.querySelectorAll(".opc button").forEach(x => x.classList.toggle("on", x === b)); });
+    $("#ant").onclick = () => { paso = NA + 1; renderPaso(); };
+    $("#sig").onclick = () => { paso = P_PASO; renderPaso(); };
+    return;
+  }
+  if (paso === P_PASO) {
+    const falta = R.escala == null || R.items.some(v => v == null) || !R.recurso;
+    app.innerHTML = `<div class="card">${prog}<p class="muted">Última pregunta</p><p class="q">${esc(C.paso.pregunta)}</p><p class="muted">${esc(C.paso.ayuda)}</p>
+      <textarea id="txt" maxlength="400" aria-label="Tu respuesta">${esc(R.paso)}</textarea>
+      <div class="err" id="err">${falta ? "Te falta responder alguna pregunta anterior." : ""}</div>
+      <div class="nav"><button class="btn ghost" id="ant">← Anterior</button><button class="btn" id="env" ${falta ? "disabled" : ""}>Enviar</button></div></div>`;
+    $("#txt").oninput = e => { R.paso = e.target.value; guardaBorrador(); };
+    $("#ant").onclick = () => { paso = P_REC; renderPaso(); };
+    $("#env").onclick = enviar;
+  }
+}
+function escala(v){ return `<div class="esc" role="group">${Array.from({ length: 11 }, (_, i) => `<button data-v="${i}" class="${v === i ? "on" : ""}" aria-pressed="${v === i}">${i}</button>`).join("")}</div>`; }
+function bindEscala(fn){ app.querySelectorAll(".esc button").forEach(b => b.onclick = () => { app.querySelectorAll(".esc button").forEach(x => x.classList.toggle("on", x === b)); fn(+b.dataset.v); }); }
+
+async function enviar(){
+  const b = $("#env"); b.disabled = true; b.textContent = "Enviando…";
+  try {
+    D = await api({ accion:"responder", id: uid(), respuesta: R });
+    ls.del("editando"); paso = P_FIN; firma = ""; renderResultados(); poll();
+  } catch(e) { $("#err").textContent = e.message; b.disabled = false; b.textContent = "Enviar"; }
+}
+
+function poll(){
+  clearInterval(timer);
+  timer = setInterval(async () => {
+    try {
+      const d = await api({ accion:"estado", id: uid(), clave: FAC ? ss.get("clave") : undefined });
+      const nueva = d.meta.ronda !== D.meta.ronda;
+      D = d;
+      if (FAC) { renderFacEstado(); renderResultados("#res"); return; }
+      if (nueva) { ls.del("editando"); cargaBorrador(); paso = 0; firma = ""; renderPaso(); clearInterval(timer); return; }
+      renderResultados();
+    } catch(e) {}
+  }, 5000);
+}
+
+/* ================= RESULTADOS ================= */
+function renderResultados(sel){
+  const f = JSON.stringify([D.n, D.meta, D.resumen, D.mia, D.historial]);
+  if (f === firma) return; firma = f;
+  const dest = sel ? $(sel) : app; if (!dest) return;
+  const s = D.resumen, mia = D.mia;
+  let h = "";
+  if (D.ejemplo) h += `<div class="ejemplo">Equipo de ejemplo con datos ficticios: tres mediciones de un equipo de 7 personas, para ver cómo se lee el termómetro.</div>`;
+
+  if (!s) { // aún sin resultados del equipo
+    if (!sel && mia) {
+      const mp = miPr(mia.items), top = PR.slice().sort((a, b) => mp[b] - mp[a])[0], P = C.principios[top];
+      const faltan = D.meta.esperadas ? ` de ${D.meta.esperadas}` : "";
+      h += `<div class="hero"><h2>Gracias. Tu respuesta quedó guardada.</h2>
+        <div class="estado"><span class="big">${D.n}${faltan}</span><span class="muted">${D.n === 1 ? "persona respondió" : "personas respondieron"}. Los resultados del equipo se abren cuando ${D.meta.esperadas ? "respondan todos" : "el facilitador lo indique"}.</span></div></div>
+        <div class="card"><h2>Tu lectura</h2><p class="muted">Solo tú ves esta lectura. Cuanto más hacia afuera, más tensión ves en ese principio.</p>
+        <div class="radar">${radar(null, null, null, mp)}${chipsPr(mp, top)}</div></div>
+        <div class="card foco"><p class="muted" style="margin:0">Donde tú ves más tensión</p><h2>${esc(P.nombre)}</h2><p>${esc(P.porque)}</p>
+        <div class="miparte"><b>Mi parte · </b>${esc(P.miParte)}</div></div>
+        <div class="row"><button class="btn sec" id="editar" ${D.meta.revelado ? "disabled" : ""}>Cambiar mis respuestas</button></div>`;
+    } else {
+      h += `<div class="card"><h2>Todavía no hay resultados del equipo</h2><p class="muted">Se necesitan al menos ${D.minimo} respuestas. Van ${D.n}.</p></div>`;
+    }
+    dest.innerHTML = h;
+    const ed = $("#editar"); if (ed) ed.onclick = () => { ls.set("editando", "1"); clearInterval(timer); cargaBorrador(); if (R.escala == null && mia) R = { ...mia }; paso = 1; renderPaso(); };
+    return;
+  }
+
+  const ordenTension = PR.slice().sort((a, b) => s.principios[b].prom - s.principios[a].prom);
+  const top = ordenTension[0], mp = mia ? miPr(mia.items) : null;
+  const recTop = PR.slice().sort((a, b) => s.recursos[b] - s.recursos[a])[0];
+
+  // A. Escala
+  h += `<div class="hero"><div class="termo">${termometro(s.escala.prom, s.escala.vals, mia ? mia.escala : null)}
+    <div><p class="muted" style="margin:0 0 6px">${esc(C.escala.pregunta)}</p><div class="big">${s.escala.prom.toFixed(1)}<span style="font-size:20px;opacity:.7"> / 10</span></div>
+    <p class="muted" style="margin:8px 0 0">Promedio de ${s.n} respuestas. Cada punto es una persona${mia ? "; el triángulo blanco es tu respuesta" : ""}.</p>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">0 = ${esc(C.escala.cero)} · 10 = ${esc(C.escala.diez)}</p></div></div></div>`;
+
+  // B. Tensión por principio (radar)
+  const tv = Object.fromEntries(PR.map(p => [p, s.principios[p].prom])), tmax = Object.fromEntries(PR.map(p => [p, s.principios[p].max]));
+  const rangos = Object.fromEntries(PR.map(p => [p, "de " + s.principios[p].min.toFixed(1) + " a " + s.principios[p].max.toFixed(1)]));
+  h += `<div class="card"><h2>La forma de nuestro equipo</h2><p class="muted">Cuanto más hacia afuera, más tensión: del centro verde (calma) al borde rojo (mucha tensión).</p>
+    <div class="radar">${radar(tv, null, tmax, mp)}${chipsPr(tv, top, rangos)}</div>
+    <div class="leyenda"><span><i class="sw" style="background:#2F6C8E;opacity:.6"></i>Equipo (promedio)</span><span><i class="sw" style="border:1.5px dashed #2F6C8E;background:rgba(47,108,142,.1)"></i>La mirada más alta en cada principio</span>${mp ? `<span><i class="sw" style="border:2px dashed #262626"></i>Tu mirada</span>` : ""}</div></div>`;
+
+  // C. Diferencias
+  const difs = s.items.map((x, i) => ({ ...x, i })).filter(x => x.rango >= 4).sort((a, b) => b.rango - a.rango).slice(0, 3);
+  if (difs.length) h += `<div class="card"><h2>No todos lo vemos igual</h2><p class="muted">Las afirmaciones donde las miradas más se separan. La diferencia también es información: ¿qué ve cada uno desde su lugar?</p>
+    ${difs.map(x => `<div class="dif"><p>«${esc(C.afirmaciones[x.i].t)}»</p><div class="mini"><div class="ln"></div>${dots(x.vals, `var(--${MAPA[x.i]})`, 13)}</div><div class="ticks"><span>0</span><span>10</span></div></div>`).join("")}</div>`;
+
+  // D. Principio con más tensión
+  const P = C.principios[top];
+  h += `<div class="card foco"><p class="muted" style="margin:0">Donde el equipo ve más tensión</p><h2>${esc(P.nombre)}</h2>
+    <h3>Por qué importa</h3><p>${esc(P.porque)}</p>
+    <h3>Cómo se ve cuando está cuidado</h3><p class="cuidado">${esc(P.cuidado)}</p>
+    <h3>Preguntas para conversar como equipo</h3>
+    <div class="qs"><div><b>Para mirar</b>${esc(P.mirar)}</div><div><b>Para entender</b>${esc(P.entender)}</div><div><b>Para reconocer lo que es</b>${esc(C.reconocer)}</div><div><b>Para elegir un paso</b>${esc(P.elegir)}</div></div>
+    <div class="miparte"><b>Mi parte · </b>${esc(P.miParte)}</div></div>`;
+  h += `<div class="card"><h3>Los otros principios</h3>${ordenTension.slice(1).map(p => { const Q = C.principios[p]; return `<details><summary>${esc(Q.nombre)} · ${s.principios[p].prom.toFixed(1)}</summary>
+    <p>${esc(Q.porque)}</p><p class="cuidado">${esc(Q.cuidado)}</p><div class="qs"><div><b>Para mirar</b>${esc(Q.mirar)}</div><div><b>Para entender</b>${esc(Q.entender)}</div><div><b>Para elegir un paso</b>${esc(Q.elegir)}</div></div>
+    <div class="miparte"><b>Mi parte · </b>${esc(Q.miParte)}</div></details>`; }).join("")}</div>`;
+
+  // E. Fortaleza
+  const maxR = Math.max(1, ...PR.map(p => s.recursos[p]));
+  h += `<div class="card"><h2>Nuestra fortaleza</h2><p class="muted">${esc(C.recurso.pregunta)}</p>
+    ${PR.slice().sort((a, b) => s.recursos[b] - s.recursos[a]).map(p => `<div class="rec"><span>${esc(C.recurso.opciones[p])}</span><b style="text-align:right">${s.recursos[p]}</b><div class="rb"><i style="width:${s.recursos[p] / maxR * 100}%;background:var(--${p})"></i></div></div>`).join("")}
+    <p class="puente">${esc(C.puente)}</p><p class="muted" style="margin:0">Hoy el equipo ve más fortaleza en <b>${esc(C.principios[recTop].nombre.toLowerCase())}</b> y más tensión en <b>${esc(P.nombre.toLowerCase())}</b>.</p></div>`;
+
+  // F. Un punto más
+  if (s.pasos.length) h += `<div class="card"><h2>Un punto más en la escala</h2><p class="muted">Lo que significaría para cada uno, sin nombres.</p><ul class="pasos">${s.pasos.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+
+  // G. Integrar
+  const acu = D.meta.rondas[D.meta.rondas.length - 1].acuerdo;
+  h += `<div class="card"><h2>Llevarlo al día a día</h2>${acu && (acu.paso || acu.senal || acu.fecha) ? `<div class="acu">
+    ${acu.paso ? `<div><b>Paso que elegimos</b>${esc(acu.paso)}</div>` : ""}${acu.senal ? `<div><b>Señal de que empezamos</b>${esc(acu.senal)}</div>` : ""}${acu.fecha ? `<div><b>Cuándo volvemos a medir</b>${esc(acu.fecha)}</div>` : ""}</div>`
+    : `<div class="qs">${C.integrar.map(t => `<div>${esc(t)}</div>`).join("")}</div>`}</div>`;
+
+  // H. Evolución
+  if (D.historial.length) h += evolucion();
+
+  h += `<p class="aviso">${esc(C.aviso)}</p><p class="cred">${esc(C.creditos)}</p>`;
+  dest.innerHTML = h;
+}
+
+const COL = { P:"#4AA1DD", O:"#2F6C8E", I:"#2FB58C", R:"#D9A441" };
+const EJE = { P:-90, O:0, I:90, R:180 }; // arriba, derecha, abajo, izquierda
+function radar(team, min, max, mio){
+  const S = 400, c = S / 2, Rr = 150, pt = (p, v) => { const a = EJE[p] * Math.PI / 180, r = Rr * v / 10; return [c + r * Math.cos(a), c + r * Math.sin(a)]; };
+  const poly = vals => PR.map(p => pt(p, vals[p]).map(n => n.toFixed(1)).join(",")).join(" ");
+  let g = `<circle cx="${c}" cy="${c}" r="${Rr}" fill="#FBE3DD"/><circle cx="${c}" cy="${c}" r="${Rr * .65}" fill="#FBF1DE"/><circle cx="${c}" cy="${c}" r="${Rr * .4}" fill="#E3F9F2"/>`;
+  g += [2.5, 5, 7.5].map(v => `<circle cx="${c}" cy="${c}" r="${Rr * v / 10}" fill="none" stroke="#fff" stroke-width="1"/>`).join("");
+  g += PR.map(p => { const [x, y] = pt(p, 10); return `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="2"/>`; }).join("");
+  if (max) g += `<polygon points="${poly(max)}" fill="#2F6C8E" fill-opacity=".10" stroke="#2F6C8E" stroke-opacity=".35" stroke-dasharray="4 4"/>`;
+  if (team) g += `<polygon points="${poly(team)}" fill="#2F6C8E" fill-opacity=".42" stroke="#1F4A62" stroke-width="3" stroke-linejoin="round"/>`;
+  if (mio) g += `<polygon points="${poly(mio)}" fill="none" stroke="#262626" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+  const base = team || mio;
+  g += PR.map(p => { const [x, y] = pt(p, base[p]); return `<circle cx="${x}" cy="${y}" r="7" fill="${COL[p]}" stroke="#fff" stroke-width="2.5"/>`; }).join("");
+  const lab = { P:[c, c - Rr - 22], O:[c + Rr - 34, c - 30], I:[c, c + Rr + 24], R:[c - Rr + 34, c - 30] };
+  g += PR.map(p => { const [x, y] = lab[p]; const col = p === "R" ? "#9A6E17" : COL[p];
+    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="16" font-weight="600" fill="${col}" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(C.principios[p].nombre)}</text><text x="${x}" y="${y + 18}" text-anchor="middle" font-size="14" font-weight="600" fill="#262626" stroke="#fff" stroke-width="4" paint-order="stroke">${base[p].toFixed(1)}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Radar de tensión por principio">${g}</svg>`;
+}
+function termometro(v, vals, mia){
+  const H = 230, top = 14, bot = 176, y = x => bot - (bot - top) * x / 10;
+  const cnt = {};
+  const pts = (vals || []).map(x => { const k = cnt[x] = (cnt[x] || 0) + 1; return `<circle cx="${50 + k * 10}" cy="${y(x)}" r="4.5" fill="#64DDB8" stroke="#1F4A62" stroke-width="1"/>`; }).join("");
+  return `<svg viewBox="0 0 110 ${H}" aria-hidden="true">
+    <rect x="16" y="${top - 6}" width="26" height="${bot - top + 20}" rx="13" fill="rgba(255,255,255,.18)"/>
+    <rect x="22" y="${y(v)}" width="14" height="${bot - y(v) + 14}" rx="7" fill="#64DDB8"/>
+    <circle cx="29" cy="${bot + 26}" r="22" fill="#64DDB8"/><circle cx="29" cy="${bot + 26}" r="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4"/>
+    ${[0, 5, 10].map(t => `<text x="2" y="${y(t) + 4}" font-size="11" fill="#cfe2ec">${t}</text>`).join("")}
+    ${pts}${mia != null ? `<polygon points="44,${y(mia)} 52,${y(mia) - 6} 52,${y(mia) + 6}" fill="#fff"/>` : ""}
+  </svg>`;
+}
+function chipsPr(vals, top, extra){
+  return `<div class="chips">${PR.slice().sort((a, b) => vals[b] - vals[a]).map(p => `<div class="chip ${p === top ? "top" : ""}"><i style="background:${COL[p]}"></i><span>${esc(C.principios[p].nombre)}<small>${esc(nivel(vals[p]))}${extra && extra[p] ? " · " + extra[p] : ""}</small></span><b>${vals[p].toFixed(1)}</b></div>`).join("")}</div>`;
+}
+
+function dots(vals, color, top){
+  const cnt = {}; return vals.map(v => { const k = cnt[v] = (cnt[v] || 0) + 1; return `<span class="dot" style="left:${pct(v)};top:${top - (k - 1) * 9}px;background:${color}"></span>`; }).join("");
+}
+
+function evolucion(){
+  const serie = [...D.historial.map(x => ({ n: x.n, r: x.resumen, a: x.acuerdo })), { n: D.meta.ronda, r: D.resumen, a: null }];
+  const W = 640, H = 240, L = 44, Rm = 48, T = 16, B = 34, k = serie.length;
+  const x = i => L + (k === 1 ? 0 : i * (W - L - Rm) / (k - 1)), y = v => T + (10 - v) * (H - T - B) / 10;
+  const linea = (get, col, dash) => `<polyline fill="none" stroke="${col}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} points="${serie.map((s, i) => x(i) + "," + y(get(s.r))).join(" ")}"/>` + serie.map((s, i) => `<circle cx="${x(i)}" cy="${y(get(s.r))}" r="4.5" fill="${col}"/>`).join("");
+  const colores = { P:"#4AA1DD", O:"#2F6C8E", I:"#2FB58C", R:"#D9A441" };
+  let g = [0, 5, 10].map(v => `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="#DCE4EA"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#5B6672">${v}</text>`).join("");
+  g += serie.map((s, i) => `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="#5B6672">Medición ${s.n}</text>`).join("");
+  g += PR.map(p => linea(r => r.principios[p].prom, colores[p])).join("") + linea(r => r.escala.prom, "#262626", true);
+  const acs = D.historial.filter(x => x.acuerdo && x.acuerdo.paso);
+  return `<div class="card evo"><h2>Cómo venimos</h2><p class="muted">Tensión por principio en cada medición. La línea punteada es «${esc(C.escala.pregunta)}».</p>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución entre mediciones">${g}</svg>
+    <div class="leyenda">${PR.map(p => `<span><i class="sw" style="background:${colores[p]}"></i>${esc(C.principios[p].nombre)}</span>`).join("")}<span><i class="sw" style="background:repeating-linear-gradient(90deg,#262626 0 6px,transparent 6px 10px)"></i>Cómo trabajamos juntos</span></div>
+    ${acs.length ? `<h3 style="margin-top:16px">Lo que acordamos antes</h3><div class="acu">${acs.map(x => `<div><b>Medición ${x.n}</b>${esc(x.acuerdo.paso)}</div>`).join("")}</div>` : ""}</div>`;
+}
+
+/* ================= FACILITADOR ================= */
+async function iniciarFac(){
+  $("#badge").textContent = "Facilitador · " + EQ;
+  const clave = ss.get("clave");
+  if (clave) { try { D = await api({ accion:"facilitador", op:"entrar", clave }); return panelFac(); } catch(e) {} }
+  let d = null; try { d = await api({ accion:"estado" }); } catch(e) {}
+  const nueva = d && !d.meta.tieneClave;
+  app.innerHTML = `<div class="card"><h2>${nueva ? "Panel del facilitador" : "Ingresa tu clave"}</h2>
+    <p class="muted">${nueva ? "Este equipo todavía no tiene facilitador. Define una clave para abrir el panel; guárdala, la necesitarás para volver a entrar." : "Equipo " + esc(nombreEq(d)) + "."}</p>
+    <form id="fl">${nueva ? `<label for="lNom">Nombre del equipo (opcional)</label><input type="text" id="lNom" maxlength="60" value="${esc(d && d.meta.nombre || "")}">` : ""}
+    <label for="lc">Clave</label><input type="password" id="lc" minlength="4" autocomplete="current-password">
+    <div class="err" id="le"></div><button class="btn full">${nueva ? "Crear clave y entrar" : "Entrar"}</button></form></div>`;
+  $("#fl").onsubmit = async e => {
+    e.preventDefault(); const c = $("#lc").value;
+    try { D = await api({ accion:"facilitador", op:"entrar", clave: c, nombre: nueva ? $("#lNom").value : undefined }); ss.set("clave", c); panelFac(); }
+    catch(err) { $("#le").textContent = err.message; }
+  };
+}
+
+function panelFac(){
+  $("#badge").textContent = "Facilitador · " + nombreEq(D);
+  app.innerHTML = `<div class="facgrid">
+    <div class="card"><h2>Medición <span id="fRonda"></span></h2><div id="fEst"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="bRev"></button><button class="btn sec" id="bNueva">Nueva medición</button></div>
+      <div class="err" id="fErr"></div></div>
+    <div class="card"><h2>Para el equipo</h2><div class="qr"><div id="qrbox"></div><div style="flex:1"><p class="muted" style="margin:0 0 6px">Código: <b>${esc(EQ)}</b></p><div class="link">${esc(urlPart())}</div>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="bCopy">Copiar enlace</button></div></div></div></div></div>
+  <div class="card"><details><summary>Acuerdo del equipo para esta medición</summary>
+    <p class="muted">Lo que el equipo decide al cerrar la conversación. Todos lo verán en sus resultados y quedará guardado para la próxima medición.</p>
+    <label for="aP">Paso que elegimos</label><textarea id="aP" maxlength="300"></textarea>
+    <label for="aS">Señal de que empezamos</label><input type="text" id="aS" maxlength="300">
+    <label for="aF">Cuándo volvemos a medir</label><input type="text" id="aF" maxlength="300" placeholder="Ej.: en 6 semanas, el 10 de marzo">
+    <div class="row" style="margin-top:12px"><button class="btn" id="bAcu">Guardar acuerdo</button><span class="muted" id="aOk"></span></div></details>
+    <details><summary>Ajustes</summary>
+    <label for="cNom">Nombre del equipo</label><input type="text" id="cNom" maxlength="60">
+    <label for="cEsp">Personas que responden (opcional; al completarse se abren los resultados solos)</label><input type="number" id="cEsp" min="3" max="60">
+    <div class="row" style="margin-top:12px"><button class="btn sec" id="bCfg">Guardar ajustes</button><button class="btn ghost" id="bReset">Borrar las respuestas de esta medición</button></div></details></div>
+  <div id="res"></div>`;
+  try { const q = qrcode(0, "M"); q.addData(urlPart()); q.make(); $("#qrbox").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 }); } catch(e) { $("#qrbox").textContent = ""; }
+  const acu = D.meta.rondas[D.meta.rondas.length - 1].acuerdo || {};
+  $("#aP").value = acu.paso || ""; $("#aS").value = acu.senal || ""; $("#aF").value = acu.fecha || "";
+  $("#cNom").value = D.meta.nombre || ""; $("#cEsp").value = D.meta.esperadas || "";
+  const op = async (o, extra = {}) => { $("#fErr").textContent = ""; try { D = await api({ accion:"facilitador", op:o, clave: ss.get("clave"), ...extra }); firma = ""; renderFacEstado(); renderResultados("#res"); return true; } catch(e) { $("#fErr").textContent = e.message; return false; } };
+  $("#bRev").onclick = () => op(D.meta.revelado ? "ocultar" : "revelar");
+  $("#bNueva").onclick = async () => { if (!$("#bNueva").dataset.ok) { $("#bNueva").dataset.ok = 1; $("#bNueva").textContent = "Confirmar: cerrar esta medición y abrir otra"; return; }
+    delete $("#bNueva").dataset.ok; $("#bNueva").textContent = "Nueva medición"; if (await op("nueva")) { $("#aP").value = $("#aS").value = $("#aF").value = ""; } };
+  $("#bAcu").onclick = async () => { if (await op("acuerdo", { acuerdo: { paso: $("#aP").value, senal: $("#aS").value, fecha: $("#aF").value } })) $("#aOk").textContent = "Guardado"; };
+  $("#bCfg").onclick = () => op("config", { nombre: $("#cNom").value, esperadas: parseInt($("#cEsp").value, 10) });
+  $("#bReset").onclick = () => { const b = $("#bReset"); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "Confirmar: borrar respuestas"; return; } delete b.dataset.ok; b.textContent = "Borrar las respuestas de esta medición"; op("reiniciar"); };
+  $("#bCopy").onclick = async () => { try { await navigator.clipboard.writeText(urlPart()); $("#bCopy").textContent = "Copiado"; } catch(e) { $("#bCopy").textContent = "Copia el enlace a mano"; } };
+  renderFacEstado(); renderResultados("#res"); poll();
+}
+
+function renderFacEstado(){
+  if (!$("#fEst")) return;
+  $("#fRonda").textContent = D.meta.ronda;
+  $("#badge").textContent = "Facilitador · " + nombreEq(D);
+  $("#fEst").innerHTML = `<div class="estado"><span class="big">${D.n}${D.meta.esperadas ? " / " + D.meta.esperadas : ""}</span><span class="muted">respuestas<br>${D.meta.revelado ? "Resultados abiertos para el equipo" : "Resultados cerrados para el equipo"}</span></div>`;
+  const b = $("#bRev"); b.textContent = D.meta.revelado ? "Cerrar resultados" : "Abrir resultados al equipo"; b.disabled = !D.meta.revelado && D.n < D.minimo;
+  b.title = b.disabled ? `Se necesitan al menos ${D.minimo} respuestas` : "";
+}
+
+/* ================= ARRANQUE ================= */
+if (!EQ) renderInicio(); else if (FAC) iniciarFac(); else iniciarParticipante();
+}
+</script>
+</body>
+</html>
